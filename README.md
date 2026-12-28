@@ -107,7 +107,7 @@ https://your-project-name.vercel.app/api/relay
 
 Now send one real event through the relay: assign a seat to a test user, then check
 the logs (see [Checking it works](#checking-it-works)) for a `verified` line for
-`seat.assigned`.
+`mintgrove.seat.assigned`.
 
 ## What it does with an event
 
@@ -150,7 +150,7 @@ with the event name, its `event_id` and what happened. It never logs payload bod
 email addresses, names or other personal data:
 
 ```
-[mintgrove-klaviyo-relay] {"event":"seat.assigned","event_id":"8f2a1b6e-4d90-4c3a-9e71-5b6a2f0d8c44","outcome":"verified"}
+[mintgrove-klaviyo-relay] {"event":"mintgrove.seat.assigned","event_id":"8f2a1b6e-4d90-4c3a-9e71-5b6a2f0d8c44","outcome":"verified"}
 ```
 
 The possible outcomes are:
