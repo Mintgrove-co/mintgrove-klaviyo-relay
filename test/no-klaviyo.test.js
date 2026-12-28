@@ -20,8 +20,8 @@ const { examples } = JSON.parse(
 
 const PAYLOADS = {
   ...examples,
-  "seat.grant_withheld": {
-    event: "seat.grant_withheld",
+  "mintgrove.seat.grant_withheld": {
+    event: "mintgrove.seat.grant_withheld",
     seat_id: "b41f7d2c-90ae-4a63-8f15-2c7e0d9a6b38",
     external_id: "usr_8827311",
     withheld_reason: "country_missing",
@@ -29,16 +29,16 @@ const PAYLOADS = {
     access_revoked: false,
     event_id: "2b8f04ce-71d9-4a15-8c63-e5940b1d7fa2",
   },
-  "seat.grant_withheld_cleared": {
-    event: "seat.grant_withheld_cleared",
+  "mintgrove.seat.grant_withheld_cleared": {
+    event: "mintgrove.seat.grant_withheld_cleared",
     seat_id: "b41f7d2c-90ae-4a63-8f15-2c7e0d9a6b38",
     external_id: "usr_8827311",
     cleared_withheld_reason: "country_missing",
     buyer_org_id: "3d9c1a70-6e58-4b22-9f31-c07ad4e5b169",
     event_id: "9c41d7e2-5f08-4a6b-b3d1-68e2f0a47c95",
   },
-  "subscription.partial_refund": {
-    event: "subscription.partial_refund",
+  "mintgrove.subscription.partial_refund": {
+    event: "mintgrove.subscription.partial_refund",
     app_subscription_id: "5acee4d8-7b31-4c92-a0e6-1d83f7b2c4a9",
     buyer_org_id: "3f9a1c7e-6b20-4f81-9e2d-77c4a0b51d38",
     app_name: "Your App",
@@ -48,17 +48,17 @@ const PAYLOADS = {
   },
 };
 const ELEVEN = [
-  "seat.assigned",
-  "seat.revoked",
-  "seat.restored",
-  "seat.expiry_ignored",
-  "seat.grant_held",
-  "seat.grant_released",
-  "seat.grant_withheld",
-  "seat.grant_withheld_cleared",
-  "purchase.completed",
-  "subscription.partial_refund",
-  "subscription.renewal_reminder",
+  "mintgrove.seat.assigned",
+  "mintgrove.seat.revoked",
+  "mintgrove.seat.restored",
+  "mintgrove.seat.expiry_ignored",
+  "mintgrove.seat.grant_held",
+  "mintgrove.seat.grant_released",
+  "mintgrove.seat.grant_withheld",
+  "mintgrove.seat.grant_withheld_cleared",
+  "mintgrove.purchase.completed",
+  "mintgrove.subscription.partial_refund",
+  "mintgrove.subscription.renewal_reminder",
 ];
 
 // --- harness ---------------------------------------------------------------
@@ -140,7 +140,7 @@ for (const name of ELEVEN) {
 
 // recipient_email and admin_email must never reach any outbound request, even
 // a valid address in an event that used to be keyed by it.
-for (const name of ["seat.assigned", "seat.revoked", "seat.restored", "purchase.completed", "subscription.renewal_reminder"]) {
+for (const name of ["mintgrove.seat.assigned", "mintgrove.seat.revoked", "mintgrove.seat.restored", "mintgrove.purchase.completed", "mintgrove.subscription.renewal_reminder"]) {
   test(`${name}: no profile identifier is built from recipient_email or admin_email`, async () => {
     process.env.KLAVIYO_PRIVATE_API_KEY = "pk_test";
     const payload = { ...PAYLOADS[name], recipient_email: "holder@acme.org", admin_email: "admin@acme.org" };
@@ -158,7 +158,7 @@ test("the relay exports nothing that builds a Klaviyo event or profile identifie
 });
 
 test("an unknown event is acknowledged and sent nowhere", async () => {
-  const res = await deliver({ event: "seat.something_new", external_id: "usr_1", event_id: "e-1" });
+  const res = await deliver({ event: "mintgrove.seat.something_new", external_id: "usr_1", event_id: "e-1" });
   assert.equal(res.statusCode, 200);
   assert.deepEqual(outbound, []);
 });
@@ -166,7 +166,7 @@ test("an unknown event is acknowledged and sent nowhere", async () => {
 // --- what the relay still does -----------------------------------------------
 
 test("a missing or invalid signature returns 401", async () => {
-  const raw = JSON.stringify(PAYLOADS["seat.assigned"]);
+  const raw = JSON.stringify(PAYLOADS["mintgrove.seat.assigned"]);
   const stale = sign(raw, { timestamp: Math.floor(Date.now() / 1000) - 600 });
   for (const headers of [{}, { "mintgrove-signature": sign(raw, { secret: "wrong" }) }, { "mintgrove-signature": stale }]) {
     const res = await deliver(null, { rawBody: raw, headers });
@@ -176,7 +176,7 @@ test("a missing or invalid signature returns 401", async () => {
 });
 
 test("an unsupported webhook version returns 400", async () => {
-  const raw = JSON.stringify(PAYLOADS["seat.assigned"]);
+  const raw = JSON.stringify(PAYLOADS["mintgrove.seat.assigned"]);
   const res = await deliver(null, {
     rawBody: raw,
     headers: { "mintgrove-signature": sign(raw), "mintgrove-webhook-version": "2099-01-01" },
@@ -193,7 +193,7 @@ test("a signed body that is not a JSON object returns 400", async () => {
 
 test("an unset signing secret fails closed with 500", async () => {
   delete process.env.MINTGROVE_SIGNING_SECRET;
-  const res = await deliver(PAYLOADS["seat.assigned"]);
+  const res = await deliver(PAYLOADS["mintgrove.seat.assigned"]);
   assert.equal(res.statusCode, 500);
 });
 
